@@ -44,15 +44,17 @@
         <h2>Say hello</h2>
         <p>Questions about an order, a class or a custom piece? Send us a message and we'll reply within a day.</p>
       </div>
-      <form class="contact-form">
+      <form class="contact-form" action="https://api.web3forms.com/submit" method="POST">
+        <input type="hidden" name="access_key" value="c07d90b0-248d-404d-8430-a9d83f4f946b">
+        <input type="checkbox" name="botcheck" style="display: none;">
         <label for="name">Name</label>
-        <input type="text" id="name" required>
+        <input type="text" id="name" name="name" required>
 
         <label for="email">Email</label>
-        <input type="email" id="email" required>
+        <input type="email" id="email" name="email" required>
 
         <label for="message">Message</label>
-        <textarea id="message" required></textarea>
+        <textarea id="message" name="message" required></textarea>
 
         <button class="btn" type="submit">Submit</button>
       </form>
@@ -60,5 +62,33 @@
   </main>
 
   <footer>&copy; 2027 Northbank Ceramics</footer>
+  <script>
+    // Web3Forms: send the form without leaving the page, then show a confirmation message
+    const form = document.querySelector('form[action="https://api.web3forms.com/submit"]');
+    const note = document.createElement('p');
+    note.className = 'form-status';
+    form.appendChild(note);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      note.textContent = 'Sending...';
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        const result = await response.json();
+        if (result.success) {
+          note.textContent = 'Thanks! Your message has been sent.';
+          form.reset();
+        } else {
+          note.textContent = result.message || 'Something went wrong. Please try again.';
+        }
+      } catch (error) {
+        note.textContent = 'Something went wrong. Please try again.';
+      }
+    });
+  </script>
 </body>
 </html>
